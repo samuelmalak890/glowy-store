@@ -144,8 +144,9 @@ model ProductVariant {
 
 model Cart {
   id String @id @default(cuid())
-  userId String @unique
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String? @unique
+  guestToken String? @unique
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
   items CartItem[]
   updatedAt DateTime @updatedAt
 }

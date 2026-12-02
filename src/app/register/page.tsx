@@ -1,3 +1,5 @@
-import Link from "next/link";
-import { register } from "@/app/actions/auth";
-export default async function Register({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) { const { error, next } = await searchParams; const safeNext = next?.startsWith("/") && !next.startsWith("//") ? next : ""; return <main className="auth"><p className="eyebrow">SECURE ACCOUNT</p><h1>Create your account</h1><p className="muted">Your account keeps your basket and checkout protected.</p>{error && <p className="error" role="alert">{error}</p>}<form action={register} className="form"><input type="hidden" name="next" value={safeNext}/><label>Name<input name="name" autoComplete="name" required/></label><label>Email address<input name="email" type="email" autoComplete="email" required/></label><label>Password<input name="password" type="password" minLength={8} autoComplete="new-password" required/><small>Use at least 8 characters.</small></label><button className="button">Create secure account</button></form><p>Already have an account? <Link href={`/login${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`}>Sign in</Link></p></main>; }
+import { redirect } from "next/navigation";
+
+export default function Register() {
+  redirect("/");
+}
