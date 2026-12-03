@@ -1,0 +1,6 @@
+import { checkout } from "@/app/actions/store";
+import { getCartWhere } from "@/lib/cart";
+import { prisma } from "@/lib/prisma";
+import { CheckoutForm } from "@/app/checkout/CheckoutForm";
+
+export default async function IMCheckout({ searchParams }: { searchParams: Promise<{ error?: string }> }) { const [{ error }, where] = await Promise.all([searchParams, getCartWhere("IM_ACCESSORIES")]); const [cart, settings] = await Promise.all([where ? prisma.cart.findUnique({ where, include: { items: { include: { product: true } } } }) : null, prisma.storeSettings.findUnique({ where: { id: "main" } })]); const subtotal = cart?.items.reduce((sum, item) => sum + Number(item.product.salePrice ?? item.product.price) * item.quantity, 0) ?? 0; const shippingFee = settings?.freeShippingThreshold && subtotal >= Number(settings.freeShippingThreshold) ? 0 : Number(settings?.shippingFee ?? 75); if (!cart?.items.length) return <section className="im-section"><h1>Your bag is empty</h1></section>; return <section className="im-section im-checkout" dir="rtl"><p>IM ACCESSORIES</p><h1>بيانات التوصيل</h1><p className="muted">إتمام الطلب بدون إنشاء حساب.</p>{error && <p className="error">{error}</p>}<CheckoutForm action={checkout} subtotal={subtotal} shippingFee={shippingFee} storefront="IM_ACCESSORIES"/></section>; }

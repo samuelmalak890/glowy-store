@@ -42,6 +42,10 @@ enum MovementType {
   ORDER_RESERVATION
   ORDER_RESTORATION
 }
+enum Storefront {
+  GLOWY
+  IM_ACCESSORIES
+}
 
 model User {
   id String @id @default(cuid())
@@ -146,6 +150,7 @@ model Cart {
   id String @id @default(cuid())
   userId String? @unique
   guestToken String? @unique
+  storefront Storefront @default(GLOWY)
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
   items CartItem[]
   updatedAt DateTime @updatedAt
@@ -166,6 +171,7 @@ model Order {
   id String @id @default(cuid())
   number String @unique
   accessToken String @unique
+  storefront Storefront @default(GLOWY)
   userId String?
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
   customerName String

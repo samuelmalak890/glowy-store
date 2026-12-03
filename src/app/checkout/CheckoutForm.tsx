@@ -6,12 +6,12 @@ type DeliveryDetails = { name: string; phone: string; email: string; governorate
 const storageKey = "glowy_delivery_details";
 const empty: DeliveryDetails = { name: "", phone: "", email: "", governorate: "", city: "", address: "", notes: "" };
 
-export function CheckoutForm({ action, subtotal, shippingFee }: { action: (form: FormData) => void; subtotal: number; shippingFee: number }) {
+export function CheckoutForm({ action, subtotal, shippingFee, storefront = "GLOWY" }: { action: (form: FormData) => void; subtotal: number; shippingFee: number; storefront?: "GLOWY" | "IM_ACCESSORIES" }) {
   const [values, setValues] = useState<DeliveryDetails>(empty);
   const [ready, setReady] = useState(false);
   useEffect(() => { try { const saved = localStorage.getItem(storageKey); if (saved) setValues({ ...empty, ...JSON.parse(saved) }); } catch {} setReady(true); }, []);
   function update(field: keyof DeliveryDetails, value: string) { const next = { ...values, [field]: value }; setValues(next); localStorage.setItem(storageKey, JSON.stringify(next)); }
-  return <form action={action} className="form" onSubmit={() => localStorage.setItem(storageKey, JSON.stringify(values))}>
+  return <form action={action} className="form" onSubmit={() => localStorage.setItem(storageKey, JSON.stringify(values))}><input type="hidden" name="storefront" value={storefront}/>
     <label>الاسم بالكامل<input name="name" required value={values.name} onChange={e => update("name", e.target.value)} disabled={!ready}/></label>
     <label>رقم الموبايل المصري<input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01234567890" required value={values.phone} onChange={e => update("phone", e.target.value)} disabled={!ready}/><small>يمكن كتابته 01… أو +20 1…</small></label>
     <label>البريد الإلكتروني (اختياري)<input name="email" type="email" dir="ltr" value={values.email} onChange={e => update("email", e.target.value)} disabled={!ready}/></label>

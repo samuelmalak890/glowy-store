@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { ProductStatus } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { IMGrid } from "../page";
+
+export default async function IMProducts({ searchParams }: { searchParams: Promise<{ category?: string }> }) { const { category } = await searchParams; const [products, categories] = await Promise.all([prisma.product.findMany({ where: { status: ProductStatus.ACTIVE, ...(category ? { category: { slug: category } } : {}) }, include: { images: { orderBy: { position: "asc" }, take: 1 }, category: true }, orderBy: { createdAt: "desc" } }), prisma.category.findMany({ where: { isVisible: true }, orderBy: { position: "asc" } })]); return <section className="im-section"><div className="im-section-title"><p>THE COLLECTION</p><h1>Accessories for every look</h1></div><div className="im-filters"><Link className={!category ? "selected" : ""} href="/im/products">All</Link>{categories.map(c => <Link className={category === c.slug ? "selected" : ""} key={c.id} href={`/im/products?category=${c.slug}`}>{c.nameEn}</Link>)}</div>{products.length ? <IMGrid products={products}/> : <p className="im-empty">No pieces in this collection yet.</p>}</section>; }
